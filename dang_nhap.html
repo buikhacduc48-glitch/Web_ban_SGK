@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập / Đăng ký</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-image: url(istockphoto-487916256-612x612.jpg);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: Arial, sans-serif;
+        }
+        /* Hộp chứa form */
+        
+        .container {
+            background: rgba(255, 255, 255, 0.5);
+            /* trong suốt nhẹ */
+            backdrop-filter: blur(8px);
+            /* hiệu ứng mờ nền phía sau (glass effect) */
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            width: 350px;
+            text-align: center;
+            transition: 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        
+        h2 {
+            margin-bottom: 25px;
+            color: #000000;
+        }
+        
+        .input-box {
+            margin-bottom: 20px;
+            text-align: left;
+            position: relative;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px 40px 10px 15px;
+            font-size: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            border-radius: 8px;
+            outline: none;
+            transition: 0.3s;
+            background: rgba(255, 255, 255, 0.2);
+            color: #000000;
+        }
+        
+        input::placeholder {
+            color: #000000;
+            opacity: 0.5;
+        }
+        
+        input:focus {
+            border-color: #ffffff;
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+        
+        .toggle-pass {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 14px;
+            color: #fff;
+            user-select: none;
+        }
+        
+        button {
+            background: #5563DE;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+        
+        button:hover {
+            background: #3c47a1;
+        }
+        
+        .toggle {
+            margin-top: 15px;
+            color: #000000;
+            font-size: 14px;
+        }
+        
+        .toggle span {
+            color: #7199f6;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .error {
+            color: #ff4444;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="formContainer">
+        <!-- Form Đăng nhập -->
+        <div id="loginForm">
+            <h2>Đăng nhập</h2>
+            <div class="input-box">
+                <input type="text" id="loginUser" placeholder="Tên đăng nhập">
+            </div>
+            <div class="input-box">
+                <input type="password" id="loginPass" placeholder="Mật khẩu">
+                <!-- <span class="toggle-pass" onclick="togglePassword('loginPass', this)">Hiện</span> -->
+            </div>
+            <button onclick="login()">Đăng nhập</button>
+            <p class="error" id="loginError"></p>
+            <p class="toggle">Chưa có tài khoản? <span onclick="showRegister()">Đăng ký ngay</span></p>
+        </div>
+
+        <!-- Form Đăng ký -->
+        <div id="registerForm" style="display:none;">
+            <h2>Đăng ký</h2>
+            <div class="input-box">
+                <input type="text" id="regUser" placeholder="Tên đăng nhập">
+            </div>
+            <div class="input-box">
+                <input type="password" id="regPass" placeholder="Mật khẩu">
+                <!-- <span class="toggle-pass" onclick="togglePassword('regPass', this)">Hiện</span> -->
+            </div>
+            <div class="input-box">
+                <input type="password" id="regConfirm" placeholder="Nhập lại mật khẩu">
+                <!-- <span class="toggle-pass" onclick="togglePassword('regConfirm', this)">Hiện</span> -->
+            </div>
+            <button onclick="register()">Đăng ký</button>
+            <p class="error" id="registerError"></p>
+            <p class="toggle">Đã có tài khoản? <span onclick="showLogin()">Đăng nhập</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Chuyển giữa 2 form
+        function showRegister() {
+            document.getElementById("loginForm").style.display = "none";
+            document.getElementById("registerForm").style.display = "block";
+        }
+
+        function showLogin() {
+            document.getElementById("registerForm").style.display = "none";
+            document.getElementById("loginForm").style.display = "block";
+        }
+
+        // Lấy dữ liệu người dùng từ localStorage
+        let users = JSON.parse(localStorage.getItem("users")) || {};
+
+        function register() {
+            const user = document.getElementById('regUser').value.trim();
+            const pass = document.getElementById('regPass').value;
+            const confirm = document.getElementById('regConfirm').value;
+            const err = document.getElementById('registerError');
+
+            err.textContent = "";
+
+            if (!user || !pass || !confirm) {
+                err.textContent = "Vui lòng nhập đầy đủ thông tin!";
+                return;
+            }
+            if (pass !== confirm) {
+                err.textContent = "Mật khẩu nhập lại không khớp!";
+                return;
+            }
+            if (users[user]) {
+                err.textContent = "Tên đăng nhập đã tồn tại!";
+                return;
+            }
+
+            users[user] = pass;
+            localStorage.setItem("users", JSON.stringify(users));
+
+            alert("Đăng ký thành công! Hãy đăng nhập.");
+            showLogin();
+        }
+
+        function login() {
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value;
+            const err = document.getElementById('loginError');
+
+            err.textContent = "";
+
+            if (!user || !pass) {
+                err.textContent = "Vui lòng nhập đầy đủ thông tin!";
+                return;
+            }
+
+            if (users[user] && users[user] === pass) {
+                alert("Đăng nhập thành công!");
+                window.location.href = "trangchu.html";
+            } else {
+                err.textContent = "Sai tên đăng nhập hoặc mật khẩu!";
+            }
+        }
+
+        // Ẩn/hiện mật khẩu
+        function togglePassword(id, el) {
+            const input = document.getElementById(id);
+            if (input.type === "password") {
+                input.type = "text";
+
+            } else {
+                input.type = "password";
+
+            }
+        }
+    </script>
+
+</body>
+
+</html>
